@@ -5,8 +5,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/stat.h>
 #include <time.h>
+
+#include "efs.h"
 
 #include "TIMCloudDef.h"
 #include "TIMErrorCode.h"
@@ -56,11 +57,11 @@ static void watch_im_mkdir(const char *path) {
   for (char *p = buffer + 1; *p; ++p) {
     if (*p == '/') {
       *p = '\0';
-      (void)mkdir(buffer, 0755);
+      (void)EFS_CreateDir(buffer);
       *p = '/';
     }
   }
-  (void)mkdir(buffer, 0755);
+  (void)EFS_CreateDir(buffer);
 }
 
 static void watch_im_login(int32_t code, const char *desc, const char *json, const void *user_data) {

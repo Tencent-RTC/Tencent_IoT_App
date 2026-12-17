@@ -88,6 +88,9 @@ final class IoTSession {
 
     private func loginSucceeded() {
         guard let activeUserId else { loginState = .loggedOut; return }
+        let json = "{\"api\": \"setFramework\", \"params\": {\"framework\": 46, \"component\": 61}}"
+        engine.callExperimentalAPI(json)
+        WatchLogger.ui.info("IoT setFramework reported: framework=46, component=61")
         loginState = .loggedIn(userId: activeUserId)
     }
 

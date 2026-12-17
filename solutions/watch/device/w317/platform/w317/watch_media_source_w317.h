@@ -11,7 +11,8 @@ extern "C" {
 
 /*
  * 填充 W317 录音和摄像头采集回调。
- * 当前实现只保留接口，客户需要接入真实设备驱动和 G722 / MJPEG 数据链路。
+ * 上行音频经 MMI 音频服务（VOIP，16 kHz 单声道 PCM）采集；
+ * 上行视频经 VT H264 编码器采集；下行音频为 PCM 透传播放。
  */
 int watch_media_source_w317_create(watch_iot_media_input_t *input);
 

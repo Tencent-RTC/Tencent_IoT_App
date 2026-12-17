@@ -23,6 +23,91 @@
 #ifndef cJSON__h
 #define cJSON__h
 
+/*
+ * Namespace the watch cJSON public symbols so they do not clash with the
+ * legacy cJSON compiled by the baseline MMI app_main module (which also
+ * defines cJSON_Parse, cJSON_Delete, ... and would cause L6200E duplicate
+ * symbol errors at link time).
+ */
+#define cJSON_Version                         watch_cJSON_Version
+#define cJSON_InitHooks                       watch_cJSON_InitHooks
+#define cJSON_Parse                           watch_cJSON_Parse
+#define cJSON_ParseWithLength                 watch_cJSON_ParseWithLength
+#define cJSON_ParseWithOpts                   watch_cJSON_ParseWithOpts
+#define cJSON_ParseWithLengthOpts             watch_cJSON_ParseWithLengthOpts
+#define cJSON_Print                           watch_cJSON_Print
+#define cJSON_PrintUnformatted                watch_cJSON_PrintUnformatted
+#define cJSON_PrintBuffered                   watch_cJSON_PrintBuffered
+#define cJSON_PrintPreallocated               watch_cJSON_PrintPreallocated
+#define cJSON_Delete                          watch_cJSON_Delete
+#define cJSON_GetArraySize                    watch_cJSON_GetArraySize
+#define cJSON_GetArrayItem                    watch_cJSON_GetArrayItem
+#define cJSON_GetObjectItem                   watch_cJSON_GetObjectItem
+#define cJSON_GetObjectItemCaseSensitive      watch_cJSON_GetObjectItemCaseSensitive
+#define cJSON_HasObjectItem                   watch_cJSON_HasObjectItem
+#define cJSON_GetErrorPtr                     watch_cJSON_GetErrorPtr
+#define cJSON_GetStringValue                  watch_cJSON_GetStringValue
+#define cJSON_GetNumberValue                  watch_cJSON_GetNumberValue
+#define cJSON_GetInt64Value                   watch_cJSON_GetInt64Value
+#define cJSON_GetUInt64Value                  watch_cJSON_GetUInt64Value
+#define cJSON_IsInvalid                       watch_cJSON_IsInvalid
+#define cJSON_IsFalse                         watch_cJSON_IsFalse
+#define cJSON_IsTrue                          watch_cJSON_IsTrue
+#define cJSON_IsBool                          watch_cJSON_IsBool
+#define cJSON_IsNull                          watch_cJSON_IsNull
+#define cJSON_IsNumber                        watch_cJSON_IsNumber
+#define cJSON_IsInt64                         watch_cJSON_IsInt64
+#define cJSON_IsUInt64                        watch_cJSON_IsUInt64
+#define cJSON_IsString                        watch_cJSON_IsString
+#define cJSON_IsArray                         watch_cJSON_IsArray
+#define cJSON_IsObject                        watch_cJSON_IsObject
+#define cJSON_IsRaw                           watch_cJSON_IsRaw
+#define cJSON_CreateNull                      watch_cJSON_CreateNull
+#define cJSON_CreateTrue                      watch_cJSON_CreateTrue
+#define cJSON_CreateFalse                     watch_cJSON_CreateFalse
+#define cJSON_CreateBool                      watch_cJSON_CreateBool
+#define cJSON_CreateNumber                    watch_cJSON_CreateNumber
+#define cJSON_CreateInt64                     watch_cJSON_CreateInt64
+#define cJSON_CreateUInt64                    watch_cJSON_CreateUInt64
+#define cJSON_CreateString                    watch_cJSON_CreateString
+#define cJSON_CreateRaw                       watch_cJSON_CreateRaw
+#define cJSON_CreateArray                     watch_cJSON_CreateArray
+#define cJSON_CreateObject                    watch_cJSON_CreateObject
+#define cJSON_CreateStringReference           watch_cJSON_CreateStringReference
+#define cJSON_CreateObjectReference           watch_cJSON_CreateObjectReference
+#define cJSON_CreateArrayReference            watch_cJSON_CreateArrayReference
+#define cJSON_CreateIntArray                  watch_cJSON_CreateIntArray
+#define cJSON_CreateFloatArray                watch_cJSON_CreateFloatArray
+#define cJSON_CreateDoubleArray               watch_cJSON_CreateDoubleArray
+#define cJSON_CreateStringArray               watch_cJSON_CreateStringArray
+#define cJSON_AddItemToArray                  watch_cJSON_AddItemToArray
+#define cJSON_AddItemToObject                 watch_cJSON_AddItemToObject
+#define cJSON_SetObjectItem                   watch_cJSON_SetObjectItem
+#define cJSON_AddItemToObjectCS               watch_cJSON_AddItemToObjectCS
+#define cJSON_AddItemReferenceToArray         watch_cJSON_AddItemReferenceToArray
+#define cJSON_AddItemReferenceToObject        watch_cJSON_AddItemReferenceToObject
+#define cJSON_DetachItemViaPointer            watch_cJSON_DetachItemViaPointer
+#define cJSON_DetachItemFromArray             watch_cJSON_DetachItemFromArray
+#define cJSON_DeleteItemFromArray             watch_cJSON_DeleteItemFromArray
+#define cJSON_DetachItemFromObject            watch_cJSON_DetachItemFromObject
+#define cJSON_DetachItemFromObjectCaseSensitive watch_cJSON_DetachItemFromObjectCaseSensitive
+#define cJSON_DeleteItemFromObject            watch_cJSON_DeleteItemFromObject
+#define cJSON_DeleteItemFromObjectCaseSensitive watch_cJSON_DeleteItemFromObjectCaseSensitive
+#define cJSON_InsertItemInArray               watch_cJSON_InsertItemInArray
+#define cJSON_ReplaceItemViaPointer           watch_cJSON_ReplaceItemViaPointer
+#define cJSON_ReplaceItemInArray              watch_cJSON_ReplaceItemInArray
+#define cJSON_ReplaceItemInObject             watch_cJSON_ReplaceItemInObject
+#define cJSON_ReplaceItemInObjectCaseSensitive watch_cJSON_ReplaceItemInObjectCaseSensitive
+#define cJSON_Duplicate                       watch_cJSON_Duplicate
+#define compare_number                        watch_compare_number
+#define cJSON_Compare                         watch_cJSON_Compare
+#define cJSON_Minify                          watch_cJSON_Minify
+#define cJSON_SetIntValueHelper               watch_cJSON_SetIntValueHelper
+#define cJSON_SetNumberHelper                 watch_cJSON_SetNumberHelper
+#define cJSON_SetValuestring                  watch_cJSON_SetValuestring
+#define cJSON_malloc                          watch_cJSON_malloc
+#define cJSON_free                            watch_cJSON_free
+
 #ifdef __cplusplus
 extern "C"
 {
