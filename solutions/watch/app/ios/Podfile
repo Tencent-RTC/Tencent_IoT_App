@@ -5,7 +5,6 @@ project 'WatchApp/WatchApp.xcodeproj'
 target 'WatchApp' do
   use_frameworks!
 
-  pod 'TXLiteAVSDK_IOT', :podspec => 'https://liteav.sdk.qcloud.com/pod/liteavsdkspec/customer/TXLiteAVSDK_IOT_13.4.0.25030.podspec'
   pod 'TXIMSDK_Plus_iOS_XCFramework'
 end
 

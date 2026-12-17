@@ -1,0 +1,5 @@
+solutions/watch/app/android/app/libs/*.aar filter=lfs diff=lfs merge=lfs -text
+solutions/watch/app/ios/WatchApp/WatchApp/Frameworks/TXLiteAVSDK_IOT.xcframework/** filter=lfs diff=lfs merge=lfs -text
+solutions/watch/app/ios/WatchApp/WatchApp/Frameworks/TXLiteAVSDK_IOT.bundle/** filter=lfs diff=lfs merge=lfs -text
+solutions/watch/app/ios/WatchApp/WatchApp/Frameworks/TXFFmpeg.xcframework/** filter=lfs diff=lfs merge=lfs -text
+solutions/watch/app/ios/WatchApp/WatchApp/Frameworks/TXSoundTouch.xcframework/** filter=lfs diff=lfs merge=lfs -text

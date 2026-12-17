@@ -1,7 +1,5 @@
 # W317 watch 对接指南
 
-> **临时发布包说明：** 当前 `platform/w317/` 只提供平台适配骨架和接口入口，`sdk/lib/` 中的两个库来自 ESP32，仅用于占位，不能直接在 W317 上编译运行。客户需要根据自身 W317 基线使用 `SCI_*` 实现平台接口，并替换为 W317 正式库后再编译验证。
-
 本文介绍如何在紫光展锐 W317（UWS6131）跑通 **watch** 示例和手机端进行**双向音视频通话**。
 
 1. **准备硬件**：一台可烧录的 W317 设备。
@@ -108,6 +106,12 @@ watch 需要 **TRTC**（音视频）和 **IM**（即时通信，用于呼叫信�
 
 ```bash
 COMPLIBS_DBG += watch
+LINKLIBLIST += external/watch/sdk/lib/libtc_iot_sdk.a
+LINKLIBLIST += external/watch/sdk/lib/libImSDK.a
+
+# watch_usersig.c 用 zlib 压缩 UserSig（基线 zlib 以 -DZ_PREFIX 编译）
+COMPLIBS += zlib
+EXPORTLIBS += zlib
 ```
 
 ### 4.4 添加启动入口
@@ -128,7 +132,42 @@ watch_start();
 
 - 完成 W317 平台适配后，watch 任务应先等待设备联网并完成对时，再登录 IM。
 
-### 4.5 编译
+> **注意：** 调用 `watch_start()` 的基线源码需要能 `#include "watch_w317.h"`，请把 `external/watch/include` 加入该模块的头文件路径。若复用秒表应用（`MS_MMI_Main/source/mmi_app/app/accessory/c/watch_stopwatch.c`，由 `app_main` 模块编译），则在 `make/app_main/app_main.mk` 的 `MINCPATH` 里追加一行：
+>
+> ```make
+> MINCPATH += external/watch/include
+> ```
+
+### 4.5 基线适配（一次性，因基线而异）
+
+以下改动属于基线自身的适配，需在基线的 `ms_code` 里一次性完成（不在 watch 工程内）：
+
+**a. 补 zlib 源码（若基线缺失）**
+
+watch 的 UserSig 压缩依赖 zlib，且要求以 `-DZ_PREFIX` 编译（符号为 `z_deflate` 等）。基线通常已有 `make/zlib/zlib.mk`，但可能缺少 `Third-party/zlib` 源码目录。请按 `make/zlib/zlib.mk` 的路径约定补齐 zlib 1.2.x 源码：
+
+```text
+Third-party/zlib/source/inc/   # zlib.h、zconf.h 及内部头文件
+Third-party/zlib/source/c/     # adler32.c deflate.c ... zutil.c
+Third-party/zlib/include/      # zlib.h、zconf.h
+```
+
+并给 `make/zlib/zlib.mk` 追加 `-DZ_SOLO`（裸机无 `unistd.h`，去掉 gz 文件功能）：
+
+```make
+MCFLAG_OPT += -DZ_PREFIX -DZ_SOLO
+```
+
+**b. 处理 `channel_write/channel_close/channel_read` 符号冲突**
+
+watch 的 IM SDK（`libImSDK.a`）内部有 `channel.o`，与基线 `cp_diskserver` 的 `nvitem_channe_spipe.o` 定义了同名符号，会报 `L6200E multiply defined`。需把基线 `cp_diskserver` 的这四个函数加 `nvitem_` 前缀（`channel_open/read/write/close` → `nvitem_channel_open/read/write/close`）：
+
+- `MS_Ref/source/cp_diskserver/inc/nvitem_channel.h`
+- `MS_Ref/source/cp_diskserver/src/nvitem_channe_spipe.c`
+- `MS_Ref/source/cp_diskserver/src/nvitem_packet.c`
+- `MS_Ref/source/cp_diskserver/src/nvitem_server.c`
+
+### 4.6 编译
 
 打开 **cmd**，进入基线目录执行：
 
@@ -149,7 +188,7 @@ D:\ms_code\build\UWS6131E_WC_2c12_builddir\img\ANTISW3_UWS6131E_WC_2c12.pac
 make p=UWS6131E_WC_2c12 m=watch update image -j1
 ```
 
-### 4.6 烧录
+### 4.7 烧录
 
 1. 打开 ResearchDownload，点击第一个按钮（Load Packet），选择上一步生成的 pac 文件。
 

@@ -44,6 +44,7 @@ class IoTSession(
         override fun onLoginSuccess() {
             val userId = activeUserId
             WatchLogger.i("IoT login success, userId=${userId ?: "unknown"}")
+            reportFramework()
             mutableState.value = if (userId.isNullOrBlank()) {
                 IoTLoginState.LoggedOut
             } else {
@@ -115,6 +116,16 @@ class IoTSession(
             TXIoTEngine.TXIoTRegion.DEFAULT,
         )
         WatchLogger.i("IoT login requested, room=${credentials.loginId}, user=${credentials.requestId}")
+    }
+
+    private fun reportFramework() {
+        val json = "{\"api\": \"setFramework\", \"params\": {\"framework\": 46, \"component\": 61}}"
+        try {
+            val result = engine?.callExperimentalAPI(json)
+            WatchLogger.i("IoT framework report requested, result=${result.orEmpty()}")
+        } catch (error: Exception) {
+            WatchLogger.e("IoT framework report failed: ${error.message.orEmpty()}")
+        }
     }
 
     fun logout() {

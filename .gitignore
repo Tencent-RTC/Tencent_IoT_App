@@ -2,6 +2,8 @@ xcuserdata
 /Pods/
 .vscode/
 .DS_Store
+.tmp/
+solutions/watch/app/ios/WatchApp/WatchApp/Sources/Config/WatchSdkConfig.local.swift
 .idea/
 DistributionSummary.plist
 ExportOptions.plist

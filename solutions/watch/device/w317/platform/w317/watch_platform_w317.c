@@ -1,21 +1,33 @@
 // Copyright (c) 2026 Tencent. All rights reserved.
 //
-// W317 系统平台层骨架。
-// TODO(W317): 使用客户基线提供的单调时钟和任务延时接口替换占位实现。
+// W317 系统平台层：单调时钟与任务延时。
+//
+// 使用基线 POSIX 层（external/libc）提供的 CLOCK_MONOTONIC 与 nanosleep，
+// 单调时钟不受墙上时间回拨影响，用于信令超时与自动接听计时。
 
 #include "watch/platform.h"
 
-/*
- * 这是仅用于发布包结构和接口检查的占位时钟，不代表 W317 的真实时间。
- * 客户适配时必须替换为不受墙上时间回拨影响的单调时钟。
- */
-static uint64_t g_placeholder_now_ms;
+#include <time.h>
 
 uint64_t watch_platform_now_ms(void) {
-  return g_placeholder_now_ms;
+  struct timespec ts;
+  if (clock_gettime(CLOCK_MONOTONIC, &ts) != 0) {
+    return 0;
+  }
+  return (uint64_t)ts.tv_sec * 1000ULL + (uint64_t)ts.tv_nsec / 1000000ULL;
 }
 
 void watch_platform_sleep_ms(uint32_t milliseconds) {
-  /* TODO(W317): 调用客户 RTOS 的 sleep / delay 接口。 */
-  g_placeholder_now_ms += milliseconds;
+  struct timespec ts;
+  ts.tv_sec = (time_t)(milliseconds / 1000);
+  ts.tv_nsec = (long)(milliseconds % 1000) * 1000000L;
+  /* 被信号打断时继续睡完剩余时间。 */
+  while (nanosleep(&ts, &ts) != 0) {
+  }
+}
+
+/* xtc HAL 层（libtc_iot_sdk.a 的 HAL_Timer_xtc.o 里 HAL_GetTimeMs 等）通过
+ * gettimeofday_c 取墙上时间；基线 libc 提供同签名的 posix_gettimeofday_c，这里做名字对接。 */
+int gettimeofday_c(struct timeval *tv, void *zone) {
+  return posix_gettimeofday_c(tv, zone);
 }

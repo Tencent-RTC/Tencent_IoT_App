@@ -52,6 +52,13 @@
 		A10000010000000000000031 /* CallStateStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000032 /* CallStateStore.swift */; };
 		A10000010000000000000033 /* WatchMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000033 /* WatchMapView.swift */; };
 		A10000010000000000000034 /* GroupAvatarComposer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000034 /* GroupAvatarComposer.swift */; };
+		C10000010000000000000004 /* TXLiteAVSDK_IOT.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = B10000010000000000000035 /* TXLiteAVSDK_IOT.xcframework */; };
+		C10000010000000000000005 /* TXLiteAVSDK_IOT.bundle in Resources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000036 /* TXLiteAVSDK_IOT.bundle */; };
+		C10000010000000000000006 /* TXFFmpeg.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = B10000010000000000000037 /* TXFFmpeg.xcframework */; };
+		C10000010000000000000007 /* TXSoundTouch.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = B10000010000000000000038 /* TXSoundTouch.xcframework */; };
+		C10000010000000000000008 /* TXLiteAVSDK_IOT.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = B10000010000000000000035 /* TXLiteAVSDK_IOT.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		C10000010000000000000009 /* TXFFmpeg.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = B10000010000000000000037 /* TXFFmpeg.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		C1000001000000000000000A /* TXSoundTouch.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = B10000010000000000000038 /* TXSoundTouch.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -114,6 +121,10 @@
 		B10000010000000000000032 /* CallStateStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallStateStore.swift; sourceTree = "<group>"; };
 		B10000010000000000000033 /* WatchMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchMapView.swift; sourceTree = "<group>"; };
 		B10000010000000000000034 /* GroupAvatarComposer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupAvatarComposer.swift; sourceTree = "<group>"; };
+		B10000010000000000000035 /* TXLiteAVSDK_IOT.xcframework */ = {isa = PBXFileReference; explicitFileType = wrapper.xcframework; includeInIndex = 0; path = TXLiteAVSDK_IOT.xcframework; sourceTree = "<group>"; };
+		B10000010000000000000036 /* TXLiteAVSDK_IOT.bundle */ = {isa = PBXFileReference; lastKnownFileType = wrapper.cfbundle; path = TXLiteAVSDK_IOT.bundle; sourceTree = "<group>"; };
+		B10000010000000000000037 /* TXFFmpeg.xcframework */ = {isa = PBXFileReference; explicitFileType = wrapper.xcframework; includeInIndex = 0; path = TXFFmpeg.xcframework; sourceTree = "<group>"; };
+		B10000010000000000000038 /* TXSoundTouch.xcframework */ = {isa = PBXFileReference; explicitFileType = wrapper.xcframework; includeInIndex = 0; path = TXSoundTouch.xcframework; sourceTree = "<group>"; };
 		EF15EFE930A9F43D0031EE3A /* WatchAppUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WatchAppUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -123,6 +134,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				62DA96E0A3A0971C09C859C5 /* Pods_WatchApp.framework in Frameworks */,
+				C10000010000000000000004 /* TXLiteAVSDK_IOT.xcframework in Frameworks */,
+				C10000010000000000000006 /* TXFFmpeg.xcframework in Frameworks */,
+				C10000010000000000000007 /* TXSoundTouch.xcframework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -135,13 +149,34 @@
 		};
 /* End PBXFrameworksBuildPhase section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		C1000001000000000000000B /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				C10000010000000000000008 /* TXLiteAVSDK_IOT.xcframework in Embed Frameworks */,
+				C10000010000000000000009 /* TXFFmpeg.xcframework in Embed Frameworks */,
+				C1000001000000000000000A /* TXSoundTouch.xcframework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXGroup section */
 		2161CDA961E4051234725392 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
 				842488D9976845F967B8A45D /* Pods_WatchApp.framework */,
+				B10000010000000000000035 /* TXLiteAVSDK_IOT.xcframework */,
+				B10000010000000000000036 /* TXLiteAVSDK_IOT.bundle */,
+				B10000010000000000000037 /* TXFFmpeg.xcframework */,
+				B10000010000000000000038 /* TXSoundTouch.xcframework */,
 			);
 			name = Frameworks;
+			path = WatchApp/Frameworks;
 			sourceTree = "<group>";
 		};
 		776AA83BE7093A1BA9D7B5F0 /* Pods */ = {
@@ -169,7 +204,7 @@
 			isa = PBXGroup;
 			children = (
 				D10000010000000000000004 /* Sources */,
-				D10000010000000000000005 /* zh-Hans.lproj */,
+				D10000010000000000000005 /* Resources/zh-Hans.lproj */,
 				B10000010000000000000010 /* Assets.xcassets */,
 				B1000001000000000000000E /* Info.plist */,
 			);
@@ -198,7 +233,7 @@
 			path = Sources;
 			sourceTree = "<group>";
 		};
-		D10000010000000000000005 /* zh-Hans.lproj */ = {
+		D10000010000000000000005 /* Resources/zh-Hans.lproj */ = {
 			isa = PBXGroup;
 			children = (
 				B1000001000000000000000D /* Localizable.strings */,
@@ -308,6 +343,7 @@
 				E10000010000000000000004 /* Sources */,
 				C10000010000000000000001 /* Frameworks */,
 				E10000010000000000000005 /* Resources */,
+				C1000001000000000000000B /* Embed Frameworks */,
 				50CB546A25F66C1720C43867 /* [CP] Embed Pods Frameworks */,
 				15FF452E6D8C3E8E5AE59DE7 /* [CP] Copy Pods Resources */,
 			);
@@ -380,6 +416,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C10000010000000000000005 /* TXLiteAVSDK_IOT.bundle in Resources */,
 				A1000001000000000000000D /* Localizable.strings in Resources */,
 				A1000001000000000000000E /* Assets.xcassets in Resources */,
 			);
@@ -537,10 +574,49 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
+				OTHER_LDFLAGS = (
+					"-ObjC",
+					"-framework",
+					AVFoundation,
+					"-framework",
+					AVKit,
+					"-framework",
+					Accelerate,
+					"-framework",
+					AssetsLibrary,
+					"-framework",
+					CoreMotion,
+					"-framework",
+					CoreServices,
+					"-framework",
+					CoreTelephony,
+					"-framework",
+					GLKit,
+					"-framework",
+					MetalKit,
+					"-framework",
+					MetalPerformanceShaders,
+					"-framework",
+					ReplayKit,
+					"-framework",
+					SystemConfiguration,
+					"-framework",
+					VideoToolbox,
+					"-framework",
+					AudioToolbox,
+					"-framework",
+					CoreML,
+					"-lc++",
+					"-lresolv",
+					"-lsqlite3",
+					"-lz",
+				);
 				"OTHER_LDFLAGS[sdk=iphoneos*]" = (
 					"-ObjC",
 					"-framework",
 					CoreMotion,
+					"-framework",
+					CoreTelephony,
 					"-framework",
 					MetalKit,
 					"-framework",
@@ -573,10 +649,49 @@
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = WatchApp/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
+				OTHER_LDFLAGS = (
+					"-ObjC",
+					"-framework",
+					AVFoundation,
+					"-framework",
+					AVKit,
+					"-framework",
+					Accelerate,
+					"-framework",
+					AssetsLibrary,
+					"-framework",
+					CoreMotion,
+					"-framework",
+					CoreServices,
+					"-framework",
+					CoreTelephony,
+					"-framework",
+					GLKit,
+					"-framework",
+					MetalKit,
+					"-framework",
+					MetalPerformanceShaders,
+					"-framework",
+					ReplayKit,
+					"-framework",
+					SystemConfiguration,
+					"-framework",
+					VideoToolbox,
+					"-framework",
+					AudioToolbox,
+					"-framework",
+					CoreML,
+					"-lc++",
+					"-lresolv",
+					"-lsqlite3",
+					"-lz",
+				);
 				"OTHER_LDFLAGS[sdk=iphoneos*]" = (
 					"-ObjC",
 					"-framework",
 					CoreMotion,
+					"-framework",
+					CoreTelephony,
 					"-framework",
 					MetalKit,
 					"-framework",
@@ -620,6 +735,8 @@
 					"-framework",
 					CoreMotion,
 					"-framework",
+					CoreTelephony,
+					"-framework",
 					MetalKit,
 					"-framework",
 					MetalPerformanceShaders,
@@ -661,6 +778,8 @@
 					"-ObjC",
 					"-framework",
 					CoreMotion,
+					"-framework",
+					CoreTelephony,
 					"-framework",
 					MetalKit,
 					"-framework",

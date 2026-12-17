@@ -106,7 +106,7 @@ final class ImService {
             sdkInitialized = true
             manager.addConversationListener(listener: listener)
             manager.addAdvancedMsgListener(listener: listener)
-            manager.login(credentials.userID, userSig: credentials.userSig, succ: { [weak self] in
+            manager.login(userID: credentials.userID, userSig: credentials.userSig, succ: { [weak self] in
                 Task { @MainActor in
                     guard let self else { return }
                     self.loginState = .loggedIn(userID: credentials.userID)
@@ -143,7 +143,7 @@ final class ImService {
         manager.removeConversationListener(listener: listener)
         manager.removeAdvancedMsgListener(listener: listener)
         if sdkInitialized {
-            manager.logout({ [weak self] in
+            manager.logout(succ: { [weak self] in
                 Task { @MainActor in self?.finishSDKLogout() }
             }, fail: { [weak self] _, _ in
                 Task { @MainActor in self?.finishSDKLogout() }
@@ -176,7 +176,7 @@ final class ImService {
         conversationRefreshGeneration += 1
         let refreshGeneration = conversationRefreshGeneration
 #if canImport(ImSDK_Plus) && !targetEnvironment(simulator)
-        manager.getConversationList(0, count: 100, succ: { [weak self] list, _, _ in
+        manager.getConversationList(nextSeq: 0, count: 100, succ: { [weak self] list, _, _ in
             Task { @MainActor in
                 guard let self else { return }
                 let merged = self.mergeBoundWatchConversation((list ?? []).map { self.makeConversation($0) })
@@ -231,9 +231,9 @@ final class ImService {
             }
         }
         if conversation.isGroup, let groupID = conversation.groupID {
-            manager.getGroupHistoryMessageList(groupID, count: 50, lastMsg: nil, succ: success, fail: nil)
+            manager.getGroupHistoryMessageList(groupID: groupID, count: 50, lastMsg: nil, succ: success, fail: nil)
         } else if let userID = conversation.userID {
-            manager.getC2CHistoryMessageList(userID, count: 50, lastMsg: nil, succ: success, fail: nil)
+            manager.getC2CHistoryMessageList(userID: userID, count: 50, lastMsg: nil, succ: success, fail: nil)
         } else {
             onMessagesChange?([])
         }
@@ -245,7 +245,7 @@ final class ImService {
 
     func loadGroupCandidates(completion: @escaping (Result<[WatchImGroupCandidate], Error>) -> Void) {
 #if canImport(ImSDK_Plus) && !targetEnvironment(simulator)
-        manager.getFriendList({ [weak self] friends in
+        manager.getFriendList(succ: { [weak self] friends in
             guard let self else { return }
             let currentUser = self.loggedInUserID.map {
                 WatchImGroupCandidate(userID: $0, displayName: $0, avatarKey: WatchAvatarResolver.key(for: $0), isWatch: false, isCurrentUser: true)
@@ -253,8 +253,9 @@ final class ImService {
             let contacts = (friends ?? []).compactMap { friend -> WatchImGroupCandidate? in
                 let userID = friend.userID ?? ""
                 guard !userID.isEmpty, userID != self.loggedInUserID else { return nil }
+                let nickName = friend.userFullInfo?.nickName ?? ""
                 let name = (friend.friendRemark?.isEmpty == false ? friend.friendRemark : nil)
-                    ?? (friend.userFullInfo?.nickName.isEmpty == false ? friend.userFullInfo?.nickName : nil)
+                    ?? (nickName.isEmpty == false ? nickName : nil)
                     ?? userID
                 return WatchImGroupCandidate(userID: userID, displayName: name, avatarKey: WatchAvatarResolver.key(for: userID), isWatch: false)
             }
@@ -310,7 +311,7 @@ final class ImService {
             member.userID = userID
             return member
         }
-        manager.createGroup(info, memberList: members, succ: { [weak self] groupID in
+        manager.createGroup(info: info, memberList: members, succ: { [weak self] groupID in
             guard let self else { return }
             self.refreshConversations()
             completion(.success(MessageConversation(key: "group_\(groupID ?? "")", titleKey: "watch_chat_default_group_title", avatarKey: "watch_avatar_family", isGroup: true, displayTitle: info.groupName, groupID: groupID)))
@@ -334,7 +335,7 @@ final class ImService {
             completion(.failure(NSError(domain: "ImSDK", code: -1, userInfo: [NSLocalizedDescriptionKey: "IMSDK_GROUP_MEMBER_REQUIRED"])))
             return
         }
-        manager.inviteUser(toGroup: groupID, userList: userIDs, succ: { results in
+        manager.inviteUserToGroup(groupID: groupID, userList: userIDs, succ: { results in
             let failed = (results ?? []).contains { $0.result.rawValue != 1 }
             if failed { completion(.failure(NSError(domain: "ImSDK", code: -2, userInfo: [NSLocalizedDescriptionKey: "IMSDK_GROUP_INVITE_PARTIAL_FAILURE"]))) }
             else { completion(.success(())) }
@@ -350,10 +351,10 @@ final class ImService {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
 #if canImport(ImSDK_Plus) && !targetEnvironment(simulator)
-        let message = manager.createTextMessage(trimmed)
+        let message = manager.createTextMessage(text: trimmed)
         let receiver = conversation.isGroup ? nil : conversation.userID
         let groupID = conversation.isGroup ? conversation.groupID : nil
-        manager.send(message, receiver: receiver, groupID: groupID, priority: V2TIMMessagePriority(rawValue: 0)!, onlineUserOnly: false, offlinePushInfo: nil, progress: nil, succ: {
+        manager.sendMessage(message: message, receiver: receiver, groupID: groupID, priority: V2TIMMessagePriority(rawValue: 0)!, onlineUserOnly: false, offlinePushInfo: nil, progress: nil, succ: {
             Task { @MainActor in completion(.success(())) }
         }, fail: { code, desc in
             Task { @MainActor in completion(.failure(NSError(domain: "ImSDK", code: Int(code), userInfo: [NSLocalizedDescriptionKey: desc ?? ""]))) }
@@ -367,8 +368,8 @@ final class ImService {
 #if canImport(ImSDK_Plus) && !targetEnvironment(simulator)
         do {
             let text = try CallSignalCodec.encode(signal)
-            let message = manager.createTextMessage(text)
-            manager.send(message, receiver: userID, groupID: nil, priority: V2TIMMessagePriority(rawValue: 2)!, onlineUserOnly: true, offlinePushInfo: nil, progress: nil, succ: {
+            let message = manager.createTextMessage(text: text)
+            manager.sendMessage(message: message, receiver: userID, groupID: nil, priority: V2TIMMessagePriority(rawValue: 2)!, onlineUserOnly: true, offlinePushInfo: nil, progress: nil, succ: {
                 Task { @MainActor in completion(.success(())) }
             }, fail: { code, desc in
                 Task { @MainActor in completion(.failure(NSError(domain: "ImSDK", code: Int(code), userInfo: [NSLocalizedDescriptionKey: desc ?? ""]))) }
@@ -383,7 +384,7 @@ final class ImService {
 
     func setDraft(_ draft: String, for conversation: MessageConversation) {
 #if canImport(ImSDK_Plus) && !targetEnvironment(simulator)
-        manager.setConversationDraft(conversation.key, draftText: draft, succ: nil, fail: nil)
+        manager.setConversationDraft(conversationID: conversation.key, draftText: draft, succ: nil, fail: nil)
 #endif
     }
 
@@ -405,9 +406,9 @@ final class ImService {
             Task { @MainActor in completion(.failure(NSError(domain: "ImSDK", code: Int(code), userInfo: [NSLocalizedDescriptionKey: desc ?? ""]))) }
         }
         if conversation.isGroup, let groupID = conversation.groupID {
-            manager.setGroupReceiveMessageOpt(groupID, opt: opt, succ: success, fail: failure)
+            manager.setGroupReceiveMessageOpt(groupID: groupID, opt: opt, succ: success, fail: failure)
         } else if let userID = conversation.userID {
-            manager.setC2CReceiveMessageOpt([userID], opt: opt, succ: success, fail: failure)
+            manager.setC2CReceiveMessageOpt(userIDList: [userID], opt: opt, succ: success, fail: failure)
         }
 #else
         completion(.failure(NSError(domain: "ImSDK", code: -1000, userInfo: [NSLocalizedDescriptionKey: "SIMULATOR_SDK_UNAVAILABLE"])))
@@ -421,7 +422,7 @@ final class ImService {
             return
         }
         let opt = V2TIMReceiveMessageOpt(rawValue: 0)!
-        manager.setC2CReceiveMessageOpt([userID], opt: opt, succ: {
+        manager.setC2CReceiveMessageOpt(userIDList: [userID], opt: opt, succ: {
             WatchLogger.im.info("IMSDK C2C receive enabled: peer=\(userID, privacy: .public)")
         }, fail: { code, desc in
             WatchLogger.im.error(
@@ -435,7 +436,7 @@ final class ImService {
 
     func setPinned(_ pinned: Bool, for conversation: MessageConversation, completion: @escaping (Result<Void, Error>) -> Void) {
 #if canImport(ImSDK_Plus) && !targetEnvironment(simulator)
-        manager.pinConversation(conversation.key, isPinned: pinned, succ: {
+        manager.pinConversation(conversationID: conversation.key, isPinned: pinned, succ: {
             Task { @MainActor in completion(.success(())); self.refreshConversations() }
         }, fail: { code, desc in
             Task { @MainActor in completion(.failure(NSError(domain: "ImSDK", code: Int(code), userInfo: [NSLocalizedDescriptionKey: desc ?? ""]))) }
@@ -452,9 +453,9 @@ final class ImService {
             Task { @MainActor in completion(.failure(NSError(domain: "ImSDK", code: Int(code), userInfo: [NSLocalizedDescriptionKey: desc ?? ""]))) }
         }
         if conversation.isGroup, let groupID = conversation.groupID {
-            manager.clearGroupHistoryMessage(groupID, succ: success, fail: failure)
+            manager.clearGroupHistoryMessage(groupID: groupID, succ: success, fail: failure)
         } else if let userID = conversation.userID {
-            manager.clearC2CHistoryMessage(userID, succ: success, fail: failure)
+            manager.clearC2CHistoryMessage(userID: userID, succ: success, fail: failure)
         }
 #else
         completion(.failure(NSError(domain: "ImSDK", code: -1000, userInfo: [NSLocalizedDescriptionKey: "SIMULATOR_SDK_UNAVAILABLE"])))
